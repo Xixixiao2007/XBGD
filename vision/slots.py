@@ -12,9 +12,9 @@ def bag_cells(a):
         rows[-1].append((x,y))
     return [(x,y,False) for row in rows for x,y in sorted(row)]
 from build_layout import locate as bar_cells
-def extract(a,bar):
+def extract(a,bar,row=None):
     r=80 if bar else 64
-    for x,y,sel in (bar_cells(a) if bar else bag_cells(a)):
+    for x,y,sel in (bar_cells(a,row) if bar else bag_cells(a)):
         tile=a[y-r:y+r,x-r:x+r].copy()
         if tile.shape[:2]!=(2*r,2*r):continue
         yield dict(x=x,y=y,selected=sel,tile=tile,qty=count(tile,bar))
@@ -40,8 +40,8 @@ def bank():
     keep=((x-15.5)**2+(y-15.5)**2<253)&~((y>=23)&((x>19)|(x<11)))
     m=rgb[:,keep];a=alpha[:,keep,0]
     return names,keep,m.reshape(len(m),-1),a,(m*m).sum((1,2)),(m*a[:,:,None]).sum(1),(a*a).sum(1)
-def identify(img,bar):
-    return match_cells(list(extract(img,bar)),bar)
+def identify(img,bar,row=None):
+    return match_cells(list(extract(img,bar,row)),bar)
 
 def match_cells(slots,bar=False):
     if not slots:return slots
@@ -66,8 +66,8 @@ def match_cells(slots,bar=False):
         j=int(np.where(names[:,0]==names[i,0],-10,score).argmax())
         q.update(kind=str(names[i,1]),name=str(names[i,0]),score=float(score[i]),gap=float(score[i]-score[j]),alt=str(names[j,0]))
     return slots
-def scan_slots(image,bar,category):
-    items=identify(image,bar)
+def scan_slots(image,bar,category,row=None):
+    items=identify(image,bar,row)
     for q in items:
         s,g=q['score'],q['gap']
         flower=False

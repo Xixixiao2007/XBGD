@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#EAF4FF;color:#2D4664;font:17px/1.75 "Microsoft YaHei UI",sans-serif}main{max-width:900px;margin:auto;padding:32px 5%}header,section{padding:22px 30px;margin:0 0 18px;border-radius:8px;background:#FFFFFF}header{background:#2D4C72;color:#FFFFFF}small,h1,h2,h3,p{margin:.3em 0}h1{font-size:34px}h2{font-size:22px}h3{font-size:17px}small,header b{color:#FFD340}ol,ul{padding-left:1.45em}li{margin:.45em 0}a{color:#155F9E}kbd,code{font:inherit;font-size:.92em;background:#EAF4FF;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}kbd{font-weight:bold;white-space:nowrap}.card{background:#2D4664;color:#FFFFFF;padding:14px 18px;border-radius:12px;margin:14px 0}.card b{color:#FFD340}.note{padding:12px 15px;background:#fff1cb;border-radius:10px}footer{font-size:13px;color:#466397}nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px}table{border-collapse:collapse;width:100%}td{padding:10px 6px;border-top:1px solid #d5e2ef;vertical-align:top}td:first-child{font-weight:bold;width:24%}section{border-left:6px solid #72DAFF;box-shadow:0 3px 8px #2d4c7214}header{background:linear-gradient(120deg,#2d4c72 78%,#335882 78% 91%,#3b638c 91%);border-bottom:4px solid #FFEE00}h2{color:#2d4c72}nav{gap:8px}nav a{background:white;padding:3px 10px;color:#2d4664;border-radius:4px;text-decoration:none;font-weight:bold}nav a:hover,nav a:focus{background:#72DAFF}section small{color:#466397}.card small{color:#72DAFF}header small{color:#72DAFF}.card{border-left:5px solid #72DAFF;border-radius:5px}.note{border-left:4px solid #FFD340;background:#fff9df}b{font-weight:700}@media(max-width:560px){main{padding:10px}section,header{padding:14px}h1{font-size:27px}}@media print{body,main,section,header,.card{background:white;color:#123}.card b,header b,small{color:#164}main,section,header{padding:0}nav{display:none}tr,.card,h2{break-inside:avoid}h2{break-after:avoid}body{font-size:11pt}}
 </style><main>
-<header><small>星布谷地　/　Windows x64　·　免安装分享版</small><h1>星屿手记使用说明书</h1><p>在游戏里看配方、核对库存、记录掌握进度。助手只读取你选定的游戏窗口，不替你点击、选材或赠送。</p><p><b>本版变化</b>　星订单改为逐卡彩框，成品、可做、待掌握、缺料和需核对直接写在订单上。详细模式在每张卡内显示配方，不再用汇总遮住第一单。版本号见同目录 VERSION.txt。</p></header>
+<header><small>星布谷地　/　Windows x64　·　免安装分享版</small><h1>星屿手记使用说明书</h1><p>在游戏里看配方、核对库存、记录掌握进度。助手只读取你选定的游戏窗口，不替你点击、选材或赠送。</p><p><b>本版变化</b>　建造支持单行和展开多行花栏，同一次建造会记住翻过的花。黄底大字显示预期目标，能锁定方案、提醒补种另一株。修正红帝王花花苞误判。本版起自动更新在原目录替换，不保留旧版本体。版本号见同目录 VERSION.txt。</p></header>
 <nav><a href="#start">开始使用</a><a href="#hud">快捷键</a><a href="#cook">菜谱探索</a><a href="#plant">建造种花</a><a href="#orders">星订单</a><a href="#more">其他场景</a><a href="#faq">排查问题</a><a href="#save">自动更新与存档</a></nav>
 <section id="start"><h2>01　首次启动</h2><ol><li>在 64 位 Windows 10 / 11 上将整个 ZIP <b>全部解压</b>到有写入权限的短路径，例如 <code>D:&#92;Games&#92;Xingyu</code>。不要在压缩包内运行，不要单独移动启动文件。无需另装 Python 或下载识别模型。</li>
 <li>先打开游戏，进入角色画面。建议窗口化或无边框，使用 16:9 或 16:10，确保右下角 UID 清晰可见。</li>
@@ -19,12 +19,13 @@
 <p>「或」表示任选其一。详细模式列出背包中有记录的候选，同一份食材不能重复使用。即使已有成品，探索仍按材料核算。若未读到菜名，可在助手「菜谱」里按菜名或食材搜索，也可手动更正状态。</p></section>
 <section id="plant"><h2>建造　/　按产出目标种花</h2>
 <p>建造提示位于屏幕上方，避开左侧工具和右侧区域负荷。底栏标签统一高度，黄色底是选中项，青蓝底是推荐亲本，问号或「待辨认」表示需要核对。长名称按字宽适配，末两格不再为 UID 缩小。需要查看被盖住的 UID 时按 <kbd>Ctrl + Alt + J</kbd>。</p>
-<h3>从本屏花株配对</h3><ol>
-<li>点开建造的「植物」分类，确认下方有黄色横线，滚到花卉并停稳。若只看到树木，请继续翻到花株和花苞。</li>
-<li>默认「配对最多」。在助手「画面」的「产出策略」下拉框可切换：先选组数最多的配方，或「高阶优先」先按金、紫、蓝排序，同阶优先组数多的；「同色扩繁」优先安排同色成对种植。手动选中已确认花株时优先用它作亲本。</li>
-<li>按提示手动把每组的两株种在相邻位置，旁边留空地，每天浇水。按 <kbd>Ctrl + Alt + D</kbd> 可看备选（若有），不同方案不能相加。点助手列表的花株可查「杂交」配方。</li></ol>
-<div class="card"><b>示例　/　目标 淡粉雏菊　·　9 组</b><br>白雏菊 × 9 ＋ 黄雏菊 × 9<br><small>本屏白雏菊 21 株、黄雏菊 8 株和 1 个花苞，可配 9 组。换到同色扩繁，白雏菊可配 10 组。</small></div>
-<p class="note"><b>组数是配对容量，不是预计收获。</b>只计算本屏识别可靠且读到数量的花株和花苞，花苞按可种一株计，不统计采下的花、其他页面或已种下的花。同色每组用两株，异色取较少的一方。缺亲本时换页核对；种植建议不会改写背包，也不会识别地块或代为种植。</p></section>
+<h3>先翻页，再选目标</h3><ol>
+<li>进入建造后，同一次建造中识别到的可靠花株、花苞会自动记在内存中。切到「植物」分类（下方有黄色横线），展开列表或横向翻页，每屏停稳后再翻。没有看过的页面不会凭空计入。</li>
+<li>在「画面」选产出策略：「配对最多」优先组数，「高阶优先」先看等级，「同色扩繁」只安排同色。青蓝标出推荐亲本。<b style="background:#ffe358;color:#16385c;font-size:1.35em">　黄底大字是预期目标　</b>，不是你选中的花。比如选中红帝王花，配方是两株红帝王花培育瑰茶帝王花。</li>
+<li>在游戏里选中亲本后，助手会跟随可配方案；选中无关花种可转到新方案。要避免换页或换选时跳到别的目标，在助手「自动推荐」下拉框中查看本次可配方案、组数和两种亲本，选一项<b>锁定</b>。选回「自动推荐」或更换策略可解锁。</li>
+<li>两株相邻种，旁边留空，每天浇水。一种花种完后，若它不在本屏，提示仍会列出亲本，提醒核对余量、在旁边补种另一种。<kbd>Ctrl + Alt + D</kbd> 看备选；点助手列表里的花查配方。</li></ol>
+<div class="card"><b>示例　/　目标 淡粉雏菊　·　缓存约 9 组</b><br>白雏菊 × 9 ＋ 黄雏菊 × 9<br><small>上一页看到 21 株白雏菊，这一页看到 8 株黄雏菊和 1 个黄雏菊花苞。若白雏菊已经种下，就把黄雏菊补在旁边。</small></div>
+<p class="note"><b>缓存不是实时库存，组数也不是保证产量。</b>同一品种的株、苞分开记录，重复出现按最近可靠数量替换，不跨屏累加同一堆。不计采下的花或不确定数量。画面里消失可能是翻页也可能是用完，助手不判断地块，不自动扣数。不同方案可能共用亲本，不能相加。点「重新扫描」可清空记录和锁定，从当前画面重新统计。切换建造分类不清空；识别到其他场景、连续三次未匹配、确认换号或停止采集会清空。数据不写入背包。</p></section>
 <section id="orders"><h2>星订单　/　直接看彩框</h2>
 <p>在 16:9 或 16:10 订单页停稳，识别出菜名后，状态条显示在对应订单中，不挡住菜名、价格或接单按钮。<kbd>Ctrl + Alt + D</kbd> 在卡内显示或隐藏配方，<kbd>Ctrl + Alt + J</kbd> 显隐所有标记。</p>
 <table>
@@ -44,9 +45,10 @@
 <h3>双击后启动失败</h3><p>确认完整解压、文件夹可写，尝试较短的英文路径。检查 <code>vision/logs/panel-errors.log</code>，反馈前隐去用户名、UID 和个人路径。不要关闭系统安全保护来运行未知文件。</p></section>
 <section id="save"><h2>06　GitHub 自动更新与存档</h2>
 <p>免安装版默认开启顶部「启动检查」，程序启动时在后台访问 <a href="https://github.com/Xixixiao2007/XBGD/releases/latest">Xixixiao2007/XBGD 正式版</a>。不上传 UID、截图或档案。取消勾选即可关闭启动联网；「检查更新」可随时手动使用。源码版只打开正式版页面，不替换工作区。</p>
-<ol><li>发现新版时点「更新可用」，核对版本和大小后确认下载。请给新旧两个版本和临时文件留足空间，确保上一级目录可写。下载不会中断采集。</li>
-<li>助手检查正式版号、附件大小和 GitHub 提供的 SHA256。校验通过后确认「安装并重启」。它会停止采集，把 SQLite 档案复制到旁边的 <code>Xingyu-版本号</code> 目录，启动新版。重启后请重新连接游戏。取消安装则清理本次下载，继续使用旧版。</li>
-<li>旧目录不删除。原入口通过同目录 <code>NEXT.txt</code> 转到新版，也可以直接从新版启动。需要回退时先关闭程序、备份新旧数据，再将要回退到的旧版目录内 <code>NEXT.txt</code> 改名为 <code>NEXT.bak</code>，从该目录启动。回退使用升级前快照，新旧数据不会自动合并。个性化源码不会被迁移。</li></ol>
-<p>网络受限、校验不符或目标目录已存在时不会覆盖安装。可稍后重试或手动更新：关闭程序，备份 <code>vision/local/assistant.db</code>，将新版解压到新目录，在首次启动前复制数据库。不要覆盖已有档案。</p>
+<ol><li>发现新版时点「更新可用」，核对版本和大小后确认下载。安装目录及其上一级需要可写，并留出下载、解压和临时回退空间。下载期间可继续使用。</li>
+<li>校验 GitHub 正式版号、附件大小、SHA256 和程序清单后，再确认「安装并重启」。取消则清理下载。安装时停止采集并退出，等待文件释放，在<b>原目录</b>替换程序。个人档案 <code>vision/local/assistant.db</code>、设置和非程序文件不搬动。重启后请重新连接游戏。</li>
+<li>新版启动自测通过并发起重启后，清理临时文件与旧版本体，不再另建每版目录。替换或启动自测失败会尝试恢复旧文件。若提示回退未完成，请保留提示中的恢复目录。</li></ol>
+<p><b>从旧版升级到这一版：</b>旧更新器仍会新建一次目录。新版若检测到唯一明确指向它的旧安装，会询问是否清理。确认后仅清理经校验的旧程序，旧档案和启动入口保留。不自动清理其他历史目录或你保存的 ZIP。</p>
+<p>网络失败、校验不符或发现本地程序修改时，先备份并核对，不强制覆盖。手动更新或回退可从发行页下载对应 ZIP，完全退出后解压到独立目录，备份并按版本兼容情况复制数据库，勿覆盖原档案。</p>
 <p class="note"><b>分享请直接发送收到的原始 ZIP。</b> 请勿把运行过的目录重新压缩发给别人，里面可能有 UID、个人库存、菜谱记录、图标和日志。退出后移除解压目录即可卸载，删除前请先备份存档。</p></section>
 <footer>界面参考 <a href="https://github.com/Tommhy0/ba-frontend-style">BA Frontend Style</a>，标题与光效许可见 vision/ba-notices.txt。花卉：<a href="https://bugu.nsun200512.cc/flowers">鲜花培育图鉴</a>、<a href="https://wiki.biligame.com/xbgd/杂交">BWIKI 杂交</a>。运行组件：Python、MaaFramework、PaddleOCR、OpenCV、NumPy、Qt / PySide6、windows-capture 等。版本见 vision/requirements-v1.txt，组件许可文件见 runtime 及各包目录，模型来源见 OCR-README.md。资料：<a href="https://wiki.biligame.com/xbgd/云果">云果</a>、<a href="https://wiki.biligame.com/xbgd/鹤玉">鹤玉</a> 等 BWIKI 友邻页、<a href="https://wiki.biligame.com/xbgd/图鉴/烹饪">BWIKI 烹饪</a>、<a href="https://wiki.biligame.com/xbgd/种植材料筛选">种植材料</a>、<a href="https://github.com/jesongit/planet_wiki">planet_wiki</a>。资料为本地快照，游戏更新后可能出现差异。浏览器按 Ctrl+P 可打印或保存 PDF。</footer></main></html>

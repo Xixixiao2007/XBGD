@@ -78,7 +78,21 @@ def match(tile,bar):
                     ref=np.array([v[v.mean(1)>=np.percentile(v.mean(1),55)].mean(0) for v in ref])
                     err=np.abs(color(ref)-color(np.median(pix,0))).mean(1)
                     best[group]-=np.minimum(.18,(err-err.min())*.008)
+    # Red and rose-tea protea share the same foliage. Their petal
+    # midtones separate reliably even where the highlights look identical.
     i,j=best.argsort()[-2:][::-1]
+    if bar and {names[i],names[j]}=={'红帝王花花苞','瑰茶帝王花花苞'} and best[i]>.72:
+        b,g,red=cv.split(tile[r-62:r+25,r-61:r+62].astype('f'))
+        tips=(red-g>35)&(red>116)&(b>75)
+        if tips.sum()>=110:
+            blue_green=float(np.median((b-g)[tips]))
+            if 3<blue_green<11:return str(names[i]),float(best[i]),0.,str(names[j])
+            choice='红帝王花花苞' if blue_green>=11 else '瑰茶帝王花花苞'
+            if names[i]!=choice:
+                best[i],best[j]=best[j],best[i]
+                i,j=j,i
+            # Add the independent midtone margin, bounded by petal separation.
+            best[j]-=min(.07,abs(blue_green-7)*.005)
     return str(names[i]),float(best[i]),float(best[i]-best[j]),str(names[j])
 
 @lru_cache(None)

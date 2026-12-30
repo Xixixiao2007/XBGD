@@ -4,6 +4,13 @@ from html import escape
 from ba_theme import NAVY,CYAN,SKY,WHITE,poly
 COLORS=('#80e4ca','#ffabb6','#ffda79','#aecaff','#b5ec85','#ffc497')
 
+def plant_line(line,target):
+ # Highlight the result only, never the selected parent or a missing ingredient.
+ prefix,found,tail=line.partition(target) if target else (line,'','')
+ if not found:return escape(line)
+ return (escape(prefix)+'<span style="background-color:#ffe358;color:#16385c;font-size:27px;font-weight:900">'
+         +'&nbsp;'+escape(found)+'&nbsp;</span> '+escape(tail))
+
 def chips(recipe):
  return ' + '.join(f'<span style="background-color:{COLORS[i%len(COLORS)]};color:#2D4664;font-weight:bold">&nbsp;{escape(line.replace("/"," 或 "))}&nbsp;</span>' for i,line in enumerate(recipe))
 
@@ -161,13 +168,14 @@ class GameHud(QFrame):
   poly(p,CYAN,(edge+3,0),(edge+12,0),(edge-4,th),(edge-13,th))
   p.fillRect(20,th-1,55,3,QColor('#FFEE00'))
   p.end()
- def update_card(self,title,lines,footer,recipe=None):
+ def update_card(self,title,lines,footer,recipe=None,target=""):
   self.plain='\n'.join(lines)
   # Escape recognition results and user aliases before adding emphasis.
   styled=[]
   for i,line in enumerate(lines):
    text=escape(line.strip()).replace('\n','<br>')
-   if i==0:
+   if i==0 and target:text=plant_line(line,target)
+   elif i==0:
     text=f'<span style="font-size:20px;font-weight:bold;color:#203e62">{text}</span>'
    elif i==1 and recipe:text=chips(recipe)
    styled.append(text)
@@ -193,4 +201,3 @@ class GameHud(QFrame):
    top=g.top()+max(12,round(g.height()*.95)-height)
   self.setGeometry(x,top,width,min(height,g.bottom()-top-12))
   self.show()
-

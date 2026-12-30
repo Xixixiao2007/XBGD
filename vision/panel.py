@@ -1,10 +1,10 @@
 from assistant_core import *
 from slots import totals
-from game_hud import GameHud,content,window_rect
+from game_hud import GameHud,content,window_rect,plant_line
 from game_hud import COLORS,order_status,paint_orders,ORDER_COLORS
 from ba_theme import Action,Brand,PanelFX,style,paper,poly,INK,CYAN,NAVY,GOLD,WHITE,SKY
 from updater import Updates,redirect,VERSION,ROOT as INSTALL_ROOT,OFF
-from plant_plan import recommend,MODES,usable
+from plant_plan import recommend,MODES,usable,GardenSession
 from PySide6.QtGui import QPen,QIcon,QPainter,QColor,QFont
 from PySide6.QtCore import QSize,QRect
 TAGS=load("local/v2/tags.json")
@@ -97,6 +97,7 @@ class Strip(QWidget):
  def __init__(self):
   super().__init__(None,Qt.Tool|Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.WindowTransparentForInput|Qt.WindowDoesNotAcceptFocus)
   self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating)
+  self.expanded=False
   self.cells=[];self.marks=[];self.orders=[]
  def show_orders(self,g,screen,d,orders):
   self.orders=orders
@@ -115,7 +116,9 @@ class Strip(QWidget):
   g=window_rect(hwnd,screen)
   width=g.width();height=g.height()
   self.orders=[];self.marks=[];self.cells=d['cells'];self.base=d['width']
-  top,band=self.band(height,self.cells,d.get('extra_y',0))
+  self.expanded=d.get('expanded',False)
+  self.extra=d.get('extra_y',0)
+  top,band=(0,height) if self.expanded else self.band(height,self.cells,self.extra)
   if not band:
    self.hide();return
   if self.screen()!=screen:self.setScreen(screen)
@@ -146,11 +149,16 @@ class Strip(QWidget):
   for q in self.cells:
    w=round(169*self.width()/self.base)
    h=self.height()
-   label=q['display']
+   top=0
+   if self.expanded:
+    scale=h/(1440+self.extra)
+    h=max(12,round(37*scale))
+    top=round((q['y']+self.extra-86)*scale)
+   label=q['display'].replace('花花苞','花·苞')
    pick=q['selected']
    parent=q.get('parent_hint')
    x=round(q['x']*self.width()/self.base-w/2)
-   p.save();p.translate(x,0)
+   p.save();p.translate(x,top)
    bg=GOLD if pick else CYAN if parent else NAVY
    p.setPen(Qt.NoPen);p.setBrush(QColor(bg))
    p.drawRoundedRect(0,0,w,h,4,4)
@@ -250,11 +258,21 @@ class Panel(QWidget):
   a.addWidget(self.importBtn);self.importBtn.hide()
   self.iconName=QLineEdit();self.iconName.setPlaceholderText('为当前选中图标命名')
   self.tagbtn=btn("记住图标",self.save_icon)
+  self.garden=GardenSession()
+  self.planbox=QComboBox()
+  self.planbox.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+  self.planbox.setMinimumContentsLength(12)
+  self.planbox.setAccessibleName('本次建造可配方案')
+  self.planbox.setToolTip('选一个目标锁定亲本；切回自动推荐可解除锁定。不同方案会共用亲本，不能相加。')
+  self.planbox.activated.connect(self.choose_plan)
+  self.rescan=btn('重新扫描',self.reset_garden)
+  self.rescan.setToolTip('清空本次记录和锁定方案，从当前画面重新统计')
   self.strategy=QComboBox();self.strategy.addItems(MODES);self.strategy.setMaximumWidth(192)
   self.strategy.setAccessibleName('花卉产出策略')
-  self.strategy.setToolTip('默认按本屏能组成的对数排序。选中花株后优先分析该花。')
+  self.strategy.setToolTip('默认按本次建造看到的花可配组数排序。选中花株后优先分析该花。')
   self.strategy.currentIndexChanged.connect(self.render)
   a.addWidget(self.image);a.addLayout(line(self.scene,self.strategy))
+  plans=line(self.planbox,self.rescan);plans.setStretch(0,1);a.addLayout(plans)
   a.addWidget(self.guide);a.addWidget(self.info);a.addWidget(self.cards,1)
   a.addLayout(line(self.iconName,self.tagbtn))
   self.iconName.hide();self.tagbtn.hide()
@@ -417,6 +435,26 @@ class Panel(QWidget):
   g=window_rect(self.stream.hwnd,screen).intersected(screen.geometry())
   if g.width()<320 or g.height()<240:self.hud.hide();return
   self.hud.place(g,self.data['scene'])
+ def choose_plan(self,index):
+  self.garden.choose(self.planbox.itemData(index))
+  self.render()
+ def reset_garden(self):
+  self.garden.reset()
+  self.render()
+ def plan_list(self):
+  if self.planbox.view().isVisible():return
+  garden=self.garden
+  options=list(garden.options)
+  if garden.pin and garden.pin not in options:options.insert(0,garden.pin)
+  rows=[(f'自动推荐  /  本次 {len(garden.stock)} 种花 · {len(garden.options)} 个方案',None)]
+  for p in options:
+   cached=' · 缓存' if garden.cached(p) else ''
+   rows.append((f'锁定 {p.target}  /  {p.count(garden.stock)} 组{cached}  ·  {p.a} + {p.b}',p))
+  if rows!=getattr(self,'plan_rows',None):
+   self.plan_rows=rows
+   self.planbox.clear()
+   for label,plan in rows:self.planbox.addItem(label,plan)
+  self.planbox.setCurrentIndex(1+options.index(garden.pin) if garden.pin else 0)
  def render(self):
   self.order_marks=[]
   d=self.data;scroll=self.cards.verticalScrollBar().value();self.cards.clear()
@@ -424,7 +462,11 @@ class Panel(QWidget):
   self.importBtn.setEnabled(bool(totals(d.get('cells',[]))))
   self.iconName.setVisible('icon' in d);self.tagbtn.setVisible('icon' in d)
   plants=d.get('scene')=='建造' and d.get('plant_tab',False)
-  self.strategy.setVisible(plants)
+  for w in (self.strategy,self.planbox,self.rescan):w.setVisible(plants)
+  if d.get('scene')!='建造':
+   self.garden.observe(d)
+   if not self.garden.stock:self.plan_list()
+  self.guide.setTextFormat(Qt.PlainText)
   guide=exploration(d,self.stock())
   self.guide.setText('\n'.join(guide));self.guide.setVisible(bool(guide))
   self.intro.setVisible(not d);self.quick.setVisible(not d)
@@ -466,9 +508,13 @@ class Panel(QWidget):
    n=sum(q['ok'] for q in cells)
    lines[0]=f'已识别  {n} / {len(cells)} 格'+(f'    ·    {len(cells)-n} 格待核对' if n<len(cells) else '')
    parents=set()
+   self.garden.observe(d,self.uid)
    if plants:
-    tips,parents=recommend(cells,flowers,self.strategy.currentIndex(),self.detailbox.isChecked())
-    self.guide.setText('\n'.join(tips));self.guide.show()
+    tips,parents=self.garden.advice(flowers,self.strategy.currentIndex(),self.detailbox.isChecked())
+    self.plan_list()
+    self.guide.setTextFormat(Qt.RichText)
+    self.guide.setText('<br>'.join(plant_line(line,self.garden.target if i==0 else '') for i,line in enumerate(tips)))
+    self.guide.show()
    for q,it in zip(cells,items):
     q['parent_hint']=bool(usable(q) and q['flower'] in parents)
     if q['parent_hint']:
@@ -501,7 +547,9 @@ class Panel(QWidget):
   title='星屿  /  '+d['scene']+('   ·   详细' if detailed else '')
   if plants:
    title='植物  /  '+self.strategy.currentText()+('   ·   详细' if detailed else '')
-   body=tips+(lines if detailed else [])
+   if self.garden.pin:title+=' · 已锁定'
+   elif self.garden.follow:title+=' · 跟随配对'
+   body=tips
   footer=[]
   if self.stream:
    if not self.uid:footer.append('UID 确认中 · 暂停写入')
@@ -515,7 +563,7 @@ class Panel(QWidget):
    name=d.get('target',next(iter(d['dishes']),None))
    if name in food and len(body)>1 and body[1]==fmt(name):recipe=food[name][1]
   self.marks=ingredient_marks(d,recipe,bag)
-  self.hud.update_card(title,body,'\n'.join(footer),recipe);self.overlay()
+  self.hud.update_card(title,body,'\n'.join(footer),recipe,self.garden.target if plants else '');self.overlay()
  def reset_calibration(self):
   self.prev=None
   self.calibration=''

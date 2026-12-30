@@ -211,7 +211,8 @@ class Reader:
   if bar and not o['ratio']:
    from plant_plan import plant_tab
    o['plant_tab']=plant_tab(a,o.get('tab_y'))
-  cells=scan_slots(a,bar,category)
+  if bar:o['expanded']=o.get('tab_y',1033)<900
+  cells=scan_slots(a,bar,category,o.get('tab_y'))
   o.update(scene='建造' if bar else '背包',cells=cells,width=a.shape[1],
            lines=[f"{category}   识别 {sum(q['ok'] for q in cells)} / {len(cells)} 格   ·   ？请核对"])
   for q in cells:

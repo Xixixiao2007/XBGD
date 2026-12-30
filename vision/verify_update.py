@@ -4,6 +4,7 @@ import hashlib,io,sqlite3,tempfile,threading,zipfile,time
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QMessageBox
 import updater as u
+import update_install as ins
 from panel import Panel,style
 
 old='20261229-010101'
@@ -12,7 +13,9 @@ new='20261230-112233'
 def bundle(extra='',version=new):
     raw=io.BytesIO()
     with zipfile.ZipFile(raw,'w') as z:
-        for p in u.ENTRY:z.writestr('Xingyu/'+p,version if p=='VERSION.txt' else 'test')
+        entries={p:version if p=='VERSION.txt' else 'test' for p in u.ENTRY if p!=ins.SUMS}
+        entries[ins.SUMS]=''.join(hashlib.sha256(v.encode()).hexdigest()+'  '+p+'\n' for p,v in entries.items())
+        for p,content in entries.items():z.writestr('Xingyu/'+p,content)
         if extra:z.writestr(extra,'test')
     return raw.getvalue()
 
@@ -55,53 +58,80 @@ for data in (bundle('Xingyu/../escape'),bundle('Xingyu/C:/tmp'),bundle('Xingyu/v
         rejected(lambda:fetch(data,Path(td)))
 print('PASS versions, draft, redirect, SHA256, size, archive path, duplicate and DB checks')
 
-with tempfile.TemporaryDirectory() as td:
-    root=Path(td)/'Xingyu';root.mkdir()
-    (root/'VERSION.txt').write_text(old)
-    source=sqlite3.connect(':memory:')
+def installed(parent):
+    with zipfile.ZipFile(io.BytesIO(bundle(version=old))) as z:z.extractall(parent)
+    root=(parent/'Xingyu').resolve()
+    db=root/u.DB
+    db.parent.mkdir(parents=True)
+    source=sqlite3.connect(db)
     source.execute('CREATE TABLE demo(n TEXT)');source.execute("INSERT INTO demo VALUES ('sample')");source.commit()
-    stage=Path(td)/'stage';stage.mkdir()
+    source.close()
+    (root/u.OFF).touch()
+    (root/'notes.txt').write_text('mine')
+    return root
+
+with tempfile.TemporaryDirectory() as td:
+    root=installed(Path(td))
+    db_hash=ins.digest(root/u.DB)
+    stage=root.parent/'.xingyu-test1234';stage.mkdir()
     folder=fetch(test,stage)
-    target=u.destination(root,new);target.mkdir()
-    rejected(lambda:u.activate(root,folder,new,source))
-    target.rmdir()
-    with patch.object(u,'launch',side_effect=OSError('test')):
-        rejected(lambda:u.activate(root,folder,new,source))
-    assert not (root/u.NEXT).exists() and not target.exists()
-    with patch.object(u,'launch') as start:
-        assert u.activate(root,folder,new,source)==target and start.call_count==1
-        assert u.redirect(root) and start.call_count==2
-        # The CI temp directory may be an 8.3 alias. Exercise the same
-        # normalization boundary even on volumes without short names.
-        alias=root/'..'/root.name
-        assert u.redirect(alias) and start.call_count==3
-        assert start.call_args.args[0]==target.resolve()
-        marker=root/u.NEXT
-        marker.write_text(old)
-        assert not u.redirect(alias) and start.call_count==3
-        marker.write_text(new)
-    with sqlite3.connect(target/u.DB) as db:assert db.execute('select * from demo').fetchone()==('sample',)
-    db.close();source.close()
-    assert u.version_of(root)==old
-    (root/u.NEXT).write_text('../escape')
-    assert not u.redirect(root)
-    print('PASS migration, conflict protection, rollback on launch error, old shortcut')
-with tempfile.TemporaryDirectory() as td,patch.object(u,'ROOT',Path(td)),patch.object(u,'VERSION',old):
+    obsolete='vision/obsolete.py'
+    (root/obsolete).write_text('old')
+    with (root/ins.SUMS).open('a',encoding='utf8') as f:
+        f.write(ins.digest(root/obsolete)+'  '+obsolete+'\n')
+    (root/'vision/panel.py').write_text('edited')
+    rejected(lambda:ins.validate(root,folder,new))
+    (root/'vision/panel.py').write_text('test')
+    with patch.object(u.subprocess,'Popen') as popen:
+        u.activate(root,folder,new)
+        assert '--apply' in popen.call_args.args[0]
+    assert ins.checked_stage(root,folder)==stage
+    rejected(lambda:ins.checked_stage(root,root))
+    def fail(path):raise OSError('startup failure')
+    rejected(lambda:ins.replace_files(root,folder,new,fail))
+    assert u.version_of(root)==old and (root/obsolete).read_text()=='old'
+    ins.replace_files(root,folder,new,lambda path:None)
+    assert u.version_of(root)==new and not (root/obsolete).exists()
+    assert not (root/u.NEXT).exists() and not u.destination(root,new).exists()
+    assert (root/u.OFF).exists() and ins.digest(root/u.DB)==db_hash and (root/'notes.txt').read_text()=='mine'
+    for name in (u.DB,'../escape','runtime/../../bad','NEXT.txt'):
+        (root/ins.SUMS).write_text('0'*64+'  '+name)
+        rejected(lambda:ins.manifest(root))
+    print('PASS original path, conflict refusal, startup rollback, obsolete program removed, DB and preferences preserved')
+with tempfile.TemporaryDirectory() as td:
+    root=installed(Path(td))
+    stage=root.parent/'stage';stage.mkdir()
+    dest=u.destination(root,new)
+    fetch(test,stage).rename(dest)
+    assert not ins.predecessor(dest)
+    (root/u.NEXT).write_text(new)
+    with patch.object(u,'launch') as launch:
+        assert u.redirect(root/'..'/root.name) and launch.call_args.args[0]==dest
+    assert ins.predecessor(dest)==root
+    (root/'vision/panel.py').write_text('edited')
+    rejected(lambda:ins.retire(dest,root))
+    (root/'vision/panel.py').write_text('test')
+    ins.retire(dest,root)
+    assert not (root/ins.PYTHON).exists() and (root/u.DB).exists() and (root/'notes.txt').is_file()
+    assert dest.name in (root/ins.CMD).read_text() and not ins.predecessor(dest)
+    print('PASS legacy migration, shortcut retained, no old runtime')
+with tempfile.TemporaryDirectory() as td,patch.object(u,'ROOT',installed(Path(td))),patch.object(u,'VERSION',old):
     app=QApplication([]);app.setStyleSheet(style)
     p=Panel(':memory:');p.timer.stop();p.stop()
     upd=p.updates
+    upd.configure(True)
     upd.configure(False);upd.start()
-    assert not upd.busy and (Path(td)/u.OFF).exists()
+    assert not upd.busy and (u.ROOT/u.OFF).exists()
     upd.configure(True)
     with patch.object(u,'latest',return_value=u.parse_release(meta,old)):
         upd.start();wait()
         assert upd.button.text()=='更新可用'
     with patch.object(QMessageBox,'question',side_effect=[QMessageBox.Yes,QMessageBox.No]),patch.object(u,'request',return_value=io.BytesIO(test)):
         upd.clicked();wait()
+        assert QMessageBox.question.call_count==2 and not list(u.ROOT.parent.glob(".xingyu-*"))
     assert not upd.found and not p.db.db.total_changes
     with patch.object(u,'latest',side_effect=OSError()):
         upd.check(True);wait()
         assert upd.button.isEnabled() and '失败' in p.status.text()
     p.close()
 print('PASS automatic check, opt-out, manual download, cancellation, offline fallback')
-

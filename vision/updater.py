@@ -2,7 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
-import hashlib, json, re, sqlite3, subprocess, tempfile, threading, zipfile
+import hashlib, json, re, os, subprocess, tempfile, threading, zipfile
 from queue import SimpleQueue
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from PySide6.QtCore import QObject, QTimer
 from PySide6.QtWidgets import QMessageBox
 from ba_theme import Action
+import update_install as installer
 
 REPO='Xixixiao2007/XBGD'
 API=f'https://api.github.com/repos/{REPO}/releases/latest'
@@ -22,7 +23,7 @@ ARCHIVE_PREFIX='Xingyu/'
 DB='vision/local/assistant.db'
 NEXT='NEXT.txt'
 OFF='update-check.off'
-ENTRY=('runtime/python.exe','vision/panel.py','VERSION.txt','启动星屿助手.cmd')
+ENTRY=(*sorted(installer.REQUIRED),'vision/update_install.py',installer.SUMS)
 ALLOWED={'api.github.com','github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'}
 
 def version_of(root):
@@ -142,33 +143,21 @@ def redirect(root=ROOT):
         pass
     return False
 
-def activate(root,folder,version,connection):
-    target=destination(root,version)
-    if target.exists() or version<=version_of(root) or version_of(folder)!=version:
-        raise ValueError('目标版本已存在或与下载不符')
-    db=folder/DB
-    db.parent.mkdir(exist_ok=True,parents=True)
-    copy=sqlite3.connect(db)
-    try:connection.backup(copy)
-    finally:copy.close()
-    if (root/OFF).exists():(folder/OFF).touch()
-    # Folder is staged on the same volume; never replace an existing version.
-    folder.rename(target)
-    marker=root/NEXT
-    try:
-        with marker.open('x',encoding='ascii') as f:f.write(version)
-    except Exception:
-        target.rename(folder)
-        raise
-    try:launch(target)
-    except Exception:
-        marker.unlink()
-        target.rename(folder)
-        raise
-    return target
+def activate(root,folder,version):
+    root=root.resolve(strict=True)
+    folder=folder.resolve(strict=True)
+    stage=folder.parent
+    if stage.parent!=root.parent or stage==root:raise ValueError('暂存路径异常')
+    with (stage/'owner.txt').open('x',encoding='utf8') as f:f.write(str(root))
+    installer.checked_stage(root,folder)
+    if version_of(root)>=version or version_of(folder)!=version or (root/NEXT).exists():
+        raise ValueError('版本不匹配')
+    subprocess.Popen([str(folder/installer.PYTHON),'-B','-X','utf8',str(folder/'vision/update_install.py'),
+                      '--apply',str(root),str(os.getpid()),version],
+                     cwd=folder,creationflags=installer.FLAGS)
 
 class Updates(QObject):
-    """The worker owns network I/O. SQLite access and confirmation stay on the Qt thread."""
+    """The worker owns network I/O. Confirmation stays on the Qt thread."""
     def __init__(self,panel):
         super().__init__(panel)
         self.panel=panel
@@ -180,7 +169,6 @@ class Updates(QObject):
         self.cancel=threading.Event()
         self.busy=False
         self.found=None
-        self.stage=None
         self.timer=QTimer(self,interval=150)
         self.timer.timeout.connect(self.poll)
 
@@ -193,7 +181,19 @@ class Updates(QObject):
         except OSError:self.panel.status.setText('无法保存更新偏好，请检查文件夹写入权限')
 
     def start(self):
-        if VERSION and not (ROOT/OFF).exists():self.check(False)
+        if not VERSION:return
+        try:
+            old=installer.predecessor(ROOT)
+            if old:
+                msg=(f'旧更新器留下了程序副本：{old}\n'
+                     '清理已核对的旧程序文件？保留原档案、个人文件和启动入口。')
+                if QMessageBox.question(self.panel,'清理旧版本体',msg,
+                                        QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes:
+                    installer.retire(ROOT,old)
+                    self.panel.status.setText('已清理旧版本体，个人文件与原启动入口保留')
+        except (OSError,ValueError) as exc:
+            self.panel.status.setText('未清理旧版本体：'+str(exc))
+        if not (ROOT/OFF).exists():self.check(False)
 
     def clicked(self):
         if self.busy:return
@@ -206,13 +206,12 @@ class Updates(QObject):
             from PySide6.QtCore import QUrl
             QDesktopServices.openUrl(QUrl(SITE+'/latest'))
             return
-        target=destination(ROOT,update.version)
-        if target.exists() or (ROOT/NEXT).exists():
-            QMessageBox.warning(self.panel,'更新','目标目录或更新入口已存在，请核对已安装的版本。')
+        if (ROOT/NEXT).exists():
+            QMessageBox.warning(self.panel,'更新','请从最新安装目录更新。')
             return
         msg=(f'{VERSION}  →  {update.version}   ·   {update.size/1048576:.1f} MB\n'
-             '从 GitHub 下载并校验，保留旧版。下载完毕后再确认重启。\n'
-             '只迁移本地档案，不合并自行修改过的源码。')
+             '从 GitHub 下载并校验。确认重启后在原目录更新。\n'
+             '保留个人档案，不保留旧版本体。本地修改冲突时中止。')
         if QMessageBox.question(self.panel,'下载新版',msg)!=QMessageBox.Yes:return
         self.run(True)
 
@@ -232,8 +231,9 @@ class Updates(QObject):
                 if not installing:
                     self.events.put(('latest',latest(self.current)))
                     return
-                stage=tempfile.TemporaryDirectory(dir=ROOT.parent,prefix='.xingyu-')
+                stage=tempfile.TemporaryDirectory(dir=ROOT.parent,prefix='.xingyu-',delete=False)
                 folder=prepare(self.found,Path(stage.name),lambda p:self.events.put(('progress',p)),self.cancel)
+                installer.validate(ROOT,folder,self.found.version)
                 if not self.cancel.is_set():
                     self.events.put(('ready',(stage,folder)))
                     stage=None
@@ -263,15 +263,16 @@ class Updates(QObject):
             elif kind=='ready':
                 stage,folder=value
                 try:
-                    msg='校验通过。现在停止采集，复制本地档案并启动新版？\n旧版及其存档保留，旧入口下次自动转到新版。'
+                    msg='校验通过。停止采集，在原目录替换程序并重启？\n保留个人档案，启动自测通过后清理旧程序。'
                     if QMessageBox.question(self.panel,'安装并重启',msg)==QMessageBox.Yes:
                         self.panel.stop()
-                        activate(ROOT,folder,self.found.version,self.panel.db.db)
+                        activate(ROOT,folder,self.found.version)
+                        stage=None  # the installer now owns the staging directory
                         self.panel.close()
                 except Exception as exc:
                     QMessageBox.warning(self.panel,'安装未完成',str(exc))
                 finally:
-                    stage.cleanup()
+                    if stage:stage.cleanup()
                     self.found=None
             else:
                 self.found=None
@@ -282,4 +283,6 @@ class Updates(QObject):
     def stop(self):
         self.timer.stop()
         self.cancel.set()
-
+        while not self.events.empty():
+            kind,value=self.events.get_nowait()
+            if kind=='ready':value[0].cleanup()

@@ -22,7 +22,7 @@ def add(src,dest=None):
     assert '..' not in path.parts and not path.is_absolute()
     files[path.as_posix()]=src
 
-for f in 'updater.py ba_theme.py plant_plan.py ba_clickfx_c.dll ba-notices.txt xingyu.png assistant_core.py panel.py game_hud.py gift_view.py slots.py slot_numbers.py flora_match.py cooking_grid.py build_layout.py build_tabs.npz friends.json recipes.json requirements-v1.txt'.split():
+for f in 'update_install.py updater.py ba_theme.py plant_plan.py ba_clickfx_c.dll ba-notices.txt xingyu.png assistant_core.py panel.py game_hud.py gift_view.py slots.py slot_numbers.py flora_match.py cooking_grid.py build_layout.py build_tabs.npz friends.json recipes.json requirements-v1.txt'.split():
     add(v/f)
 add(root/'source/flowers.json')
 add(root/'星屿手记说明书.html')
@@ -78,14 +78,20 @@ assert p.updates.current==VERSION and not p.updates.busy
 assert parse_release(dict(tag_name='v'+VERSION,prerelease=False,draft=False),VERSION) is None
 print('PASS portable updater',VERSION,REPO)
 assert not p.pending and not p.uid and p.source.isHidden()
-from plant_plan import recommend
+from update_install import manifest
+assert 'vision/update_install.py' in manifest(Path('..').resolve())
+from plant_plan import recommend, GardenSession
 from ba_theme import Brand
 assert p.findChild(Brand).pixmap() and not p.findChild(Brand).pixmap().isNull()
 assert p.fx.handle.value and p.fx.dll.bafx_abi_version()==1
 test_cells=[dict(ok=True,flower=n,name=n+'株',qty=q) for n,q in [('白雏菊',3),('黄雏菊',2)]]
 tips,parents=recommend(test_cells,flowers,0,True)
 assert parents=={'白雏菊','黄雏菊'} and '淡粉雏菊' in tips[0] and '2 组' in tips[0]
-print('PASS BA / plant planner')
+garden=GardenSession()
+for cell in test_cells:
+    garden.observe(dict(scene='建造',cells=[cell],plant_tab=True))
+assert '淡粉雏菊' in garden.advice(flowers,0,False)[0][0]
+print('PASS BA / plant planner / cache / update manifest')
 from game_hud import order_status
 dish='果味爆米花'
 assert order_status(dict(name=dish,qty=1),{}, {},check)[0]=='ready'
