@@ -71,6 +71,15 @@ with tempfile.TemporaryDirectory() as td:
     with patch.object(u,'launch') as start:
         assert u.activate(root,folder,new,source)==target and start.call_count==1
         assert u.redirect(root) and start.call_count==2
+        # The CI temp directory may be an 8.3 alias. Exercise the same
+        # normalization boundary even on volumes without short names.
+        alias=root/'..'/root.name
+        assert u.redirect(alias) and start.call_count==3
+        assert start.call_args.args[0]==target.resolve()
+        marker=root/u.NEXT
+        marker.write_text(old)
+        assert not u.redirect(alias) and start.call_count==3
+        marker.write_text(new)
     with sqlite3.connect(target/u.DB) as db:assert db.execute('select * from demo').fetchone()==('sample',)
     db.close();source.close()
     assert u.version_of(root)==old

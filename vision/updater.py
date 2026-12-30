@@ -123,8 +123,11 @@ def launch(folder):
 
 def redirect(root=ROOT):
     """Old shortcuts follow only locally installed, strictly newer sibling versions."""
-    current=root
     try:
+        # Resolve the installation root once, before deriving sibling paths.
+        # A Windows TEMP path may contain an 8.3 user directory alias.
+        root=root.resolve(strict=True)
+        current=root
         while version_of(current) and (current/NEXT).is_file():
             v=(current/NEXT).read_text('ascii').strip()
             if v<=version_of(current):break
