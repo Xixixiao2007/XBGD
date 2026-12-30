@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星屿手记 · 游戏叠加版使用说明</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EAF4FF;color:#2D4664;font:17px/1.75 "Microsoft YaHei UI",sans-serif}main{max-width:900px;margin:auto;padding:32px 5%}header,section{padding:22px 30px;margin:0 0 18px;border-radius:8px;background:#FFFFFF}header{background:#2D4C72;color:#FFFFFF}small,h1,h2,h3,p{margin:.3em 0}h1{font-size:34px}h2{font-size:22px}h3{font-size:17px}small,header b{color:#FFD340}ol,ul{padding-left:1.45em}li{margin:.45em 0}a{color:#155F9E}kbd,code{font:inherit;font-size:.92em;background:#EAF4FF;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}kbd{font-weight:bold;white-space:nowrap}.card{background:#2D4664;color:#FFFFFF;padding:14px 18px;border-radius:12px;margin:14px 0}.card b{color:#FFD340}.note{padding:12px 15px;background:#fff1cb;border-radius:10px}footer{font-size:13px;color:#466397}nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px}table{border-collapse:collapse;width:100%}td{padding:10px 6px;border-top:1px solid #d5e2ef;vertical-align:top}td:first-child{font-weight:bold;width:24%}section{border-left:6px solid #72DAFF;box-shadow:0 3px 8px #2d4c7214}header{background:linear-gradient(120deg,#2d4c72 78%,#335882 78% 91%,#3b638c 91%);border-bottom:4px solid #FFEE00}h2{color:#2d4c72}nav{gap:8px}nav a{background:white;padding:3px 10px;color:#2d4664;border-radius:4px;text-decoration:none;font-weight:bold}nav a:hover,nav a:focus{background:#72DAFF}section small{color:#466397}.card small{color:#72DAFF}header small{color:#72DAFF}.card{border-left:5px solid #72DAFF;border-radius:5px}.note{border-left:4px solid #FFD340;background:#fff9df}b{font-weight:700}@media(max-width:560px){main{padding:10px}section,header{padding:14px}h1{font-size:27px}}@media print{body,main,section,header,.card{background:white;color:#123}.card b,header b,small{color:#164}main,section,header{padding:0}nav{display:none}tr,.card,h2{break-inside:avoid}h2{break-after:avoid}body{font-size:11pt}}
+</style><main>
+<header><small>星布谷地　/　Windows x64　·　免安装分享版</small><h1>星屿手记使用说明书</h1><p>在游戏里看配方、核对库存、记录掌握进度。助手只读取你选定的游戏窗口，不替你点击、选材或赠送。</p><p><b>本版变化</b>　建造提示移至顶部中央，底栏末两格不再缩小。新增花卉产出策略、推荐亲本标色。助手界面采用蓝白斜面和大字重点提示。版本号见同目录 VERSION.txt。</p></header>
+<nav><a href="#start">开始使用</a><a href="#hud">快捷键</a><a href="#cook">菜谱探索</a><a href="#plant">建造种花</a><a href="#more">其他场景</a><a href="#faq">排查问题</a><a href="#save">存档与升级</a></nav>
+<section id="start"><h2>01　首次启动</h2><ol><li>在 64 位 Windows 10 / 11 上将整个 ZIP <b>全部解压</b>到有写入权限的短路径，例如 <code>D:&#92;Games&#92;Xingyu</code>。不要在压缩包内运行，不要单独移动启动文件。无需另装 Python 或下载识别模型。</li>
+<li>先打开游戏，进入角色画面。建议窗口化或无边框，使用 16:9 或 16:10，确保右下角 UID 清晰可见。</li>
+<li>打开解压出的 Xingyu 文件夹，双击 <b>启动星屿助手.cmd</b>。保留命令行窗口。点击「连接游戏窗口」，选择对应的「星布谷地」或 Petit Planet 窗口并确认。</li>
+<li>回到游戏，打开背包或烹饪台，停稳到提示「已校准」。助手可以最小化，游戏请保持可见。未连接时仍可在助手内查菜谱、杂交和友邻资料。</li></ol>
+<p class="note">这是独立的非官方辅助工具。识别结果仅供参考，请自行核对游戏规则与关键操作。不会修改游戏文件。</p></section>
+<section id="hud"><h2>02　不切屏看提示</h2><p>「游戏叠加层」默认开启，点击会穿透到游戏。只在游戏位于前台且识别到支持的界面时显示。切到桌面或其他应用会自动隐藏。</p>
+<p><kbd>Ctrl + Alt + J</kbd>　显示 / 隐藏叠加层（不改变自动校准）</p><p><kbd>Ctrl + Alt + D</kbd>　切换精简 / 详细模式</p>
+<p>快捷键只在游戏前台注册。若被占用，可在助手顶部直接勾选「游戏叠加层」「详细」。关闭「实时自动校准」仍可看提示，但不自动更新档案。右上角「界面光效」只控制助手窗口的按下反馈，与游戏操作无关。</p></section>
+<section id="cook"><h2>03　烹饪与探索</h2><h3>扫描掌握状态</h3><p>打开烹饪台，精简和详细提示均显示在游戏中下方，底部留约 5% 空隙。从分类顶部开始。每屏停稳，看到「已校准」再向下滚动，保留一行重叠，逐个分类扫描。助手只识别当前可见且能可靠匹配的图标，不必逐道点开。彩色图标和缺料变暗的已掌握菜会记为「已掌握」，淡色菜记为「待掌握」。游戏左上角是分类总进度，不是本屏数量。</p>
+<h3>按颜色找食材</h3><p>打开游戏叠加提示，选中菜品。中下方配方按需求分色，精简和详细模式都可用。进入「探索菜肴」后，切换左侧分类并停稳，同色框表示符合该项的可见候选，多色框表示符合多项。请按数量手动选择，亮框不代表库存足够，也不会随已放入数量扣减。菜名或图标未确认时不标格子。</p><h3>查看配方</h3><p>点选一道待掌握的菜或进入「探索菜肴」。先核对厨具，再按每份用量选择食材。下面是演示，不是当前账号的库存：</p>
+<div class="card"><b>探索配方 · 果味爆米花　/　请切换到烤箱</b><br>玉米 ×1 ＋ 红色水果 ×1 ＋ 黄色水果 ×1<br><small>可选示例：玉米、苹果、甜瓜</small></div>
+<p>「或」表示任选其一。详细模式列出背包中有记录的候选，同一份食材不能重复使用。即使已有成品，探索仍按材料核算。若未读到菜名，可在助手「菜谱」里按菜名或食材搜索，也可手动更正状态。</p></section>
+<section id="plant"><h2>建造　/　按产出目标种花</h2>
+<p>建造提示位于屏幕上方，避开左侧工具和右侧区域负荷。底栏标签统一高度，黄色底是选中项，青蓝底是推荐亲本，问号或「待辨认」表示需要核对。长名称按字宽适配，末两格不再为 UID 缩小。需要查看被盖住的 UID 时按 <kbd>Ctrl + Alt + J</kbd>。</p>
+<h3>从本屏花株配对</h3><ol>
+<li>点开建造的「植物」分类，确认下方有黄色横线，滚到花卉并停稳。若只看到树木，请继续翻到花株和花苞。</li>
+<li>默认「配对最多」。在助手「画面」的「产出策略」下拉框可切换：先选组数最多的配方，或「高阶优先」先按金、紫、蓝排序，同阶优先组数多的；「同色扩繁」优先安排同色成对种植。手动选中已确认花株时优先用它作亲本。</li>
+<li>按提示手动把每组的两株种在相邻位置，旁边留空地，每天浇水。按 <kbd>Ctrl + Alt + D</kbd> 可看备选（若有），不同方案不能相加。点助手列表的花株可查「杂交」配方。</li></ol>
+<div class="card"><b>示例　/　目标 淡粉雏菊　·　9 组</b><br>白雏菊 × 9 ＋ 黄雏菊 × 9<br><small>本屏白雏菊 21 株、黄雏菊 8 株和 1 个花苞，可配 9 组。换到同色扩繁，白雏菊可配 10 组。</small></div>
+<p class="note"><b>组数是配对容量，不是预计收获。</b>只计算本屏识别可靠且读到数量的花株和花苞，花苞按可种一株计，不统计采下的花、其他页面或已种下的花。同色每组用两株，异色取较少的一方。缺亲本时换页核对；种植建议不会改写背包，也不会识别地块或代为种植。</p></section>
+<section id="more"><h2>04　其他场景</h2><table>
+<tr><td>背包</td><td>停稳后合并本屏识别可靠的同名堆叠。新增和增加可自动记录。数量减少时先查其他页，再到助手「画面 → 核对本屏合计 → 背包」，勾选、修正总数并保存。覆盖而非累加；没看到不等于零。未知数量不自动写入。</td></tr>
+<tr><td>星订单</td><td>同名需求合并显示次数，详细模式列出单份配方。多道订单可能共用同一库存，请核对总量。</td></tr>
+<tr><td>赠礼</td><td>进入赠礼页即显示 BWIKI 喜爱物品、好感标签与反感项。优先背包有记录的喜爱物品，未知库存另列，零库存及已知反感项不推荐。开启实时自动校准，确认 UID 后展开「喜好清单」并停稳。连续两次识别到的近期礼物按物品去重，累加到当前友邻的今日记录，可在「友邻」页查看。收起清单或重启后仍用于避重。北京时间每天 06:00 清空，不影响菜谱与背包；关闭期间跨过刷新点则下次启动清空。若跨点时仍停在旧清单，请重新打开清单。未显示或未识别的礼物不会自动补记。好感标签不等于喜爱物品。助手不会自动送礼。</td></tr>
+<tr><td>建造和花卉</td><td>查看<a href="#plant">植物配对与产出策略</a>。建造栏不写背包。</td></tr></table></section>
+<section id="faq"><h2>05　遇到问题</h2><h3>没有叠加层</h3><p>确认已连接正确窗口，切回游戏并打开背包，检查顶部复选框。游戏最小化、关闭或画面超时会断开，需要重新连接。试用无边框模式，避免其他窗口遮挡。</p>
+<h3>提示 UID 未确认，或一直未校准</h3><p>需要连续三次读到一致 UID，再连续两次得到一致内容。停止滚动，移开光标，检查画面比例和 UID 清晰度。未确认时暂停写入。请勿把其他账号的库存当成本号数据。</p>
+<h3>双击后启动失败</h3><p>确认完整解压、文件夹可写，尝试较短的英文路径。检查 <code>vision/logs/panel-errors.log</code>，反馈前隐去用户名、UID 和个人路径。不要关闭系统安全保护来运行未知文件。</p></section>
+<section id="save"><h2>06　升级、迁移与分享</h2><p>先关闭助手。将 <code>vision/local/assistant.db</code> 单独备份；升级时把新 ZIP 解压到新目录，在首次启动前把旧数据库复制到新目录对应位置。若目标已有档案，先另行备份，不会自动合并。回退时用旧版目录与旧版备份。</p>
+<p class="note"><b>分享请直接发送收到的原始 ZIP。</b> 请勿把运行过的目录重新压缩发给别人，里面可能有 UID、个人库存、菜谱记录、图标和日志。退出后移除解压目录即可卸载，删除前请先备份存档。</p></section>
+<footer>界面参考 <a href="https://github.com/Tommhy0/ba-frontend-style">BA Frontend Style</a>，标题与光效许可见 vision/ba-notices.txt。花卉：<a href="https://bugu.nsun200512.cc/flowers">鲜花培育图鉴</a>、<a href="https://wiki.biligame.com/xbgd/杂交">BWIKI 杂交</a>。运行组件：Python、MaaFramework、PaddleOCR、OpenCV、NumPy、Qt / PySide6、windows-capture 等。版本见 vision/requirements-v1.txt，组件许可文件见 runtime 及各包目录，模型来源见 OCR-README.md。资料：<a href="https://wiki.biligame.com/xbgd/云果">云果</a>、<a href="https://wiki.biligame.com/xbgd/鹤玉">鹤玉</a> 等 BWIKI 友邻页、<a href="https://wiki.biligame.com/xbgd/图鉴/烹饪">BWIKI 烹饪</a>、<a href="https://wiki.biligame.com/xbgd/种植材料筛选">种植材料</a>、<a href="https://github.com/jesongit/planet_wiki">planet_wiki</a>。资料为本地快照，游戏更新后可能出现差异。浏览器按 Ctrl+P 可打印或保存 PDF。</footer></main></html>

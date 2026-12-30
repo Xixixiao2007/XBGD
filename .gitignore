@@ -1,0 +1,13 @@
+*.sqlite3*
+__pycache__/
+.qa/
+*.log
+花园备份*.json
+
+/发布包/
+*.db*
+*.mp4
+*.mkv
+*.webm
+*.avi
+*.zip
