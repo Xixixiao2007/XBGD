@@ -86,6 +86,11 @@ test_cells=[dict(ok=True,flower=n,name=n+'株',qty=q) for n,q in [('白雏菊',3
 tips,parents=recommend(test_cells,flowers,0,True)
 assert parents=={'白雏菊','黄雏菊'} and '淡粉雏菊' in tips[0] and '2 组' in tips[0]
 print('PASS BA / plant planner')
+from game_hud import order_status
+dish='果味爆米花'
+assert order_status(dict(name=dish,qty=1),{}, {},check)[0]=='ready'
+assert order_status(dict(name=dish,qty=0),{dish:'待探索'}, {},check)[0]=='learn'
+print('PASS order overlays')
 assert len(food)>=149 and len(friends)>=10 and len(flowers)>=48
 from slots import bank
 from flora_match import refs

@@ -12,6 +12,7 @@
 
 ### 游戏内提示
 
+- **星订单**：绿框有成品，蓝框可做，橙框待掌握，红框缺料，灰框需核对。详细模式在订单内显示配方，每单独立判断。
 - **建造**：顶部居中显示识别结果，底栏名称统一高度，选中项黄色标记。
 - **植物**：进入植物分类，滚到花卉。可选配对最多、高阶优先、同色扩繁；青蓝标记推荐亲本，选中花株可优先分析。数量只按本屏可靠的花株和花苞计算，配对组数不是预计产量。
 - **烹饪**：探索配方、同色食材候选、厨具核对；另有星订单、背包核对、好友赠礼与杂交查询。
@@ -26,6 +27,7 @@ py -3.12 -m venv vision\.venv
 vision\.venv\Scripts\python.exe -m pip install -r vision\requirements-v1.txt
 vision\.venv\Scripts\python.exe -X utf8 vision\verify_plants.py
 vision\.venv\Scripts\python.exe -X utf8 vision\verify_update.py
+vision\.venv\Scripts\python.exe -X utf8 vision\verify_orders.py
 .\启动星屿助手.cmd
 ```
 

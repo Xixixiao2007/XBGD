@@ -1,7 +1,7 @@
 from assistant_core import *
 from slots import totals
 from game_hud import GameHud,content,window_rect
-from game_hud import COLORS
+from game_hud import COLORS,order_status,paint_orders,ORDER_COLORS
 from ba_theme import Action,Brand,PanelFX,style,paper,poly,INK,CYAN,NAVY,GOLD,WHITE,SKY
 from updater import Updates,redirect,VERSION,ROOT as INSTALL_ROOT,OFF
 from plant_plan import recommend,MODES,usable
@@ -97,9 +97,15 @@ class Strip(QWidget):
  def __init__(self):
   super().__init__(None,Qt.Tool|Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.WindowTransparentForInput|Qt.WindowDoesNotAcceptFocus)
   self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating)
-  self.cells=[];self.marks=[]
+  self.cells=[];self.marks=[];self.orders=[]
+ def show_orders(self,g,screen,d,orders):
+  self.orders=orders
+  self.base=d['width'];self.extra=d.get('extra_y',0)
+  if self.screen()!=screen:self.setScreen(screen)
+  self.setGeometry(g)
+  self.show();self.update()
  def highlight(self,g,screen,d,marks):
-  self.marks=marks
+  self.orders=[];self.marks=marks
   self.scale=g.width()/d['width']
   self.sy=g.height()/(1440+d.get('extra_y',0))
   if self.screen()!=screen:self.setScreen(screen)
@@ -108,7 +114,7 @@ class Strip(QWidget):
  def place(self,hwnd,screen,d):
   g=window_rect(hwnd,screen)
   width=g.width();height=g.height()
-  self.marks=[];self.cells=d['cells'];self.base=d['width']
+  self.orders=[];self.marks=[];self.cells=d['cells'];self.base=d['width']
   top,band=self.band(height,self.cells,d.get('extra_y',0))
   if not band:
    self.hide();return
@@ -124,6 +130,9 @@ class Strip(QWidget):
   return top,max(0,bottom-top) if bottom-top>=14 else 0
  def paintEvent(self,event):
   p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);p.setPen(Qt.NoPen)
+  if self.orders:
+   paint_orders(p,self.orders,self.width(),self.height(),self.base,self.extra)
+   p.end();return
   if self.marks:
    p.scale(self.scale,self.sy)
    for x,y,colors in self.marks:
@@ -189,7 +198,7 @@ class Panel(QWidget):
   self.auto_updates.setChecked(bool(VERSION) and not (INSTALL_ROOT/OFF).exists())
   self.auto_updates.toggled.connect(self.updates.configure)
   header=line(title,self.badge,self.fx_toggle,self.auto_updates,self.updates.button);header.setStretch(1,1);l.addLayout(header)
-  self.strip=Strip();self.marks=[]
+  self.strip=Strip();self.marks=[];self.order_marks=[]
   self.source=QComboBox();self.source.addItems(samples)
   self.live=btn('连接游戏窗口',self.toggle)
   self.floatbox=QCheckBox('游戏叠加层')
@@ -394,6 +403,12 @@ class Panel(QWidget):
   if screen is None:
    self.strip.hide();self.hud.hide();return
   if self.hud.screen()!=screen:self.hud.setScreen(screen)
+  if self.data['scene']=='星订单' and self.order_marks and not self.data['ratio']:
+   g=window_rect(self.stream.hwnd,screen)
+   self.hud.hide()
+   if g.width()<640 or g.height()<400:self.strip.hide();return
+   self.strip.show_orders(g,screen,self.data,self.order_marks)
+   return
   if self.data['scene']=='烹饪' and self.marks:
    self.strip.highlight(window_rect(self.stream.hwnd,screen),screen,self.data,self.marks)
   elif self.stream and self.data.get('scene')=='建造' and self.data.get('cells') and not self.data['ratio']:
@@ -403,6 +418,7 @@ class Panel(QWidget):
   if g.width()<320 or g.height()<240:self.hud.hide();return
   self.hud.place(g,self.data['scene'])
  def render(self):
+  self.order_marks=[]
   d=self.data;scroll=self.cards.verticalScrollBar().value();self.cards.clear()
   self.importBtn.setVisible(d.get('scene')=='背包')
   self.importBtn.setEnabled(bool(totals(d.get('cells',[]))))
@@ -464,15 +480,23 @@ class Panel(QWidget):
   bag=self.stock();states=self.db.get(self.uid,'recipe')
   recipes=d.get('recipes',{})
   names=list(recipes)+[n for n in d['dishes'] if n not in recipes] if d['scene']=='烹饪' else d['dishes']
-  for n in names:
+  detailed=self.detailbox.isChecked()
+  if d['scene']=='星订单' and not d['ratio']:
+   for card in d.get('orders',[]):
+    kind,label=order_status(card,states,bag,check)
+    self.order_marks.append(dict(card,kind=kind,label=label,
+                                 recipe=fmt(card['name']) if detailed else ''))
+  for idx,n in enumerate(names):
    state=recipes.get(n,states.get(n,'掌握未知'))
    if state=='待探索':state='待掌握'
    result='画面缺料' if n in d['dishes'] and d.get('state')=='缺料' else check(n,bag)
+   if self.order_marks:result=self.order_marks[idx]['label']
    s=f"{n}    ·    {state}    /    {result}"
-   i=QListWidgetItem(s+'\n'+fmt(n));i.setData(Qt.UserRole,n);self.cards.addItem(i)
+   i=QListWidgetItem(s+'\n'+fmt(n));i.setData(Qt.UserRole,n)
+   if self.order_marks:i.setForeground(QColor(ORDER_COLORS[self.order_marks[idx]['kind']][1]))
+   self.cards.addItem(i)
   self.cards.verticalScrollBar().setValue(scroll)
   if not self.cards.count():self.cards.addItem("切换上方标签页，查询菜谱、亲本或友邻喜好")
-  detailed=self.detailbox.isChecked()
   body=content(d,guide,lines,bag,states,detailed,food,check,totals)
   title='星屿  /  '+d['scene']+('   ·   详细' if detailed else '')
   if plants:

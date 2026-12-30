@@ -1,7 +1,7 @@
 """Read-only overlay. All placement uses Qt logical coordinates."""
 import ctypes
 from html import escape
-from ba_theme import NAVY,CYAN,SKY,poly
+from ba_theme import NAVY,CYAN,SKY,WHITE,poly
 COLORS=('#80e4ca','#ffabb6','#ffda79','#aecaff','#b5ec85','#ffc497')
 
 def chips(recipe):
@@ -10,7 +10,7 @@ def chips(recipe):
 from ctypes import wintypes
 from collections import Counter
 from PySide6.QtCore import Qt,QRect
-from PySide6.QtGui import QPainter,QColor
+from PySide6.QtGui import QPainter,QColor,QPen,QFont,QRegion
 from PySide6.QtWidgets import QFrame,QVBoxLayout,QLabel,QLayout
 
 def window_rect(hwnd,screen):
@@ -20,6 +20,65 @@ def window_rect(hwnd,screen):
  g=screen.geometry();s=screen.devicePixelRatio()
  return QRect(g.x()+round((rc.left-g.x())/s),g.y()+round((rc.top-g.y())/s),
               round((rc.right-rc.left)/s),round((rc.bottom-rc.top)/s))
+
+# Bright outer edge and a deep, matching label background. Every colour
+# has a written meaning, including when recipe or inventory data is absent.
+ORDER_COLORS={
+ 'ready':('#27df98','#006449'),
+ 'cook':('#43bbff','#005693'),
+ 'learn':('#ffbf38','#844900'),
+ 'short':('#ff716f','#a5293c'),
+ 'check':('#abbad1','#475773')
+}
+
+def order_status(card,states,bag,check):
+ name=card['name'];qty=card['qty']
+ state=states.get(name,'未知')
+ if qty is not None and qty>0:return 'ready',f'有成品 ×{qty}'
+ if qty is None and bag.get(name,[0])[0]>0:return 'check','核对成品'
+ if state in ('待探索','待掌握','未解锁'):return 'learn',('未解锁' if state=='未解锁' else '待掌握')
+ materials=check(name,bag,ingredients_only=True)
+ if materials=='有材料记为零':return 'short','缺料 · 记录为零'
+ if state!='已掌握':return 'check','核对掌握'
+ if materials=='材料够一份':return 'cook','可做一份'
+ return 'check','核对库存'
+
+def paint_orders(p,marks,width,height,base,extra):
+ # The dish title is the anchor even during a vertical scroll.
+ sx=width/base;sy=height/(1440+extra)
+ top=round(174*sy);bottom=height-round(112*sy)
+ p.save()
+ p.setClipRect(0,top,width,max(0,bottom-top))
+ for card in marks:
+  x=round(card['x']*sx);y=round(card['y']*sy)
+  w=round(469*sx)
+  edge,bg=ORDER_COLORS[card['kind']]
+  r=QRect(x,y-round(139*sy),w,round(602*sy))
+  radius=round(46*sx)
+  # Leave a gap in the top edge where the character portrait protrudes.
+  p.save()
+  p.setClipRegion(QRegion(r.adjusted(-9,-9,9,9)).subtracted(
+   QRegion(x+round(169*sx),r.top()-10,round(132*sx),round(42*sy)+10)),Qt.IntersectClip)
+  p.setBrush(Qt.NoBrush)
+  for color,stroke in ((bg,10),(edge,6)):
+   p.setPen(QPen(QColor(color),max(2,stroke*sx)))
+   p.drawRoundedRect(r,radius,radius)
+  p.restore()
+  def badge(label,left,span,offset,fill,fg,px):
+   rect=QRect(x+round(left*sx),y+round(offset*sy),round(span*sx),round(45*sy))
+   if rect.top()<top or rect.bottom()>bottom:return
+   p.setPen(Qt.NoPen);p.setBrush(QColor(fill))
+   p.drawRoundedRect(rect,max(3,round(10*sx)),max(3,round(10*sx)))
+   font=QFont('Microsoft YaHei UI');font.setBold(True)
+   font.setPixelSize(max(10,round(px*sx)));p.setFont(font)
+   size=p.fontMetrics().horizontalAdvance(label)
+   if size>rect.width()-10:
+    font.setPixelSize(max(9,int(font.pixelSize()*(rect.width()-10)/size)));p.setFont(font)
+   p.setPen(QColor(fg))
+   p.drawText(rect,Qt.AlignCenter,p.fontMetrics().elidedText(label,Qt.ElideRight,rect.width()-6))
+  badge(card['label'],192,258,68,bg,WHITE,31)
+  if card.get('recipe'):badge(card['recipe'],10,449,235,NAVY,WHITE,24)
+ p.restore()
 
 def candidates(lines,stock):
  out=[]

@@ -3,8 +3,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#EAF4FF;color:#2D4664;font:17px/1.75 "Microsoft YaHei UI",sans-serif}main{max-width:900px;margin:auto;padding:32px 5%}header,section{padding:22px 30px;margin:0 0 18px;border-radius:8px;background:#FFFFFF}header{background:#2D4C72;color:#FFFFFF}small,h1,h2,h3,p{margin:.3em 0}h1{font-size:34px}h2{font-size:22px}h3{font-size:17px}small,header b{color:#FFD340}ol,ul{padding-left:1.45em}li{margin:.45em 0}a{color:#155F9E}kbd,code{font:inherit;font-size:.92em;background:#EAF4FF;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}kbd{font-weight:bold;white-space:nowrap}.card{background:#2D4664;color:#FFFFFF;padding:14px 18px;border-radius:12px;margin:14px 0}.card b{color:#FFD340}.note{padding:12px 15px;background:#fff1cb;border-radius:10px}footer{font-size:13px;color:#466397}nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px}table{border-collapse:collapse;width:100%}td{padding:10px 6px;border-top:1px solid #d5e2ef;vertical-align:top}td:first-child{font-weight:bold;width:24%}section{border-left:6px solid #72DAFF;box-shadow:0 3px 8px #2d4c7214}header{background:linear-gradient(120deg,#2d4c72 78%,#335882 78% 91%,#3b638c 91%);border-bottom:4px solid #FFEE00}h2{color:#2d4c72}nav{gap:8px}nav a{background:white;padding:3px 10px;color:#2d4664;border-radius:4px;text-decoration:none;font-weight:bold}nav a:hover,nav a:focus{background:#72DAFF}section small{color:#466397}.card small{color:#72DAFF}header small{color:#72DAFF}.card{border-left:5px solid #72DAFF;border-radius:5px}.note{border-left:4px solid #FFD340;background:#fff9df}b{font-weight:700}@media(max-width:560px){main{padding:10px}section,header{padding:14px}h1{font-size:27px}}@media print{body,main,section,header,.card{background:white;color:#123}.card b,header b,small{color:#164}main,section,header{padding:0}nav{display:none}tr,.card,h2{break-inside:avoid}h2{break-after:avoid}body{font-size:11pt}}
 </style><main>
-<header><small>星布谷地　/　Windows x64　·　免安装分享版</small><h1>星屿手记使用说明书</h1><p>在游戏里看配方、核对库存、记录掌握进度。助手只读取你选定的游戏窗口，不替你点击、选材或赠送。</p><p><b>本版变化</b>　新增 GitHub 启动检查、下载校验和自动迁移重启，修复 Windows 短路径下旧入口不能跳转的问题。建造提示移至顶部中央，底栏末两格不再缩小。新增花卉产出策略、推荐亲本标色。助手界面采用蓝白斜面和大字重点提示。版本号见同目录 VERSION.txt。</p></header>
-<nav><a href="#start">开始使用</a><a href="#hud">快捷键</a><a href="#cook">菜谱探索</a><a href="#plant">建造种花</a><a href="#more">其他场景</a><a href="#faq">排查问题</a><a href="#save">自动更新与存档</a></nav>
+<header><small>星布谷地　/　Windows x64　·　免安装分享版</small><h1>星屿手记使用说明书</h1><p>在游戏里看配方、核对库存、记录掌握进度。助手只读取你选定的游戏窗口，不替你点击、选材或赠送。</p><p><b>本版变化</b>　星订单改为逐卡彩框，成品、可做、待掌握、缺料和需核对直接写在订单上。详细模式在每张卡内显示配方，不再用汇总遮住第一单。版本号见同目录 VERSION.txt。</p></header>
+<nav><a href="#start">开始使用</a><a href="#hud">快捷键</a><a href="#cook">菜谱探索</a><a href="#plant">建造种花</a><a href="#orders">星订单</a><a href="#more">其他场景</a><a href="#faq">排查问题</a><a href="#save">自动更新与存档</a></nav>
 <section id="start"><h2>01　首次启动</h2><ol><li>在 64 位 Windows 10 / 11 上将整个 ZIP <b>全部解压</b>到有写入权限的短路径，例如 <code>D:&#92;Games&#92;Xingyu</code>。不要在压缩包内运行，不要单独移动启动文件。无需另装 Python 或下载识别模型。</li>
 <li>先打开游戏，进入角色画面。建议窗口化或无边框，使用 16:9 或 16:10，确保右下角 UID 清晰可见。</li>
 <li>打开解压出的 Xingyu 文件夹，双击 <b>启动星屿助手.cmd</b>。保留命令行窗口。点击「连接游戏窗口」，选择对应的「星布谷地」或 Petit Planet 窗口并确认。</li>
@@ -25,9 +25,18 @@
 <li>按提示手动把每组的两株种在相邻位置，旁边留空地，每天浇水。按 <kbd>Ctrl + Alt + D</kbd> 可看备选（若有），不同方案不能相加。点助手列表的花株可查「杂交」配方。</li></ol>
 <div class="card"><b>示例　/　目标 淡粉雏菊　·　9 组</b><br>白雏菊 × 9 ＋ 黄雏菊 × 9<br><small>本屏白雏菊 21 株、黄雏菊 8 株和 1 个花苞，可配 9 组。换到同色扩繁，白雏菊可配 10 组。</small></div>
 <p class="note"><b>组数是配对容量，不是预计收获。</b>只计算本屏识别可靠且读到数量的花株和花苞，花苞按可种一株计，不统计采下的花、其他页面或已种下的花。同色每组用两株，异色取较少的一方。缺亲本时换页核对；种植建议不会改写背包，也不会识别地块或代为种植。</p></section>
+<section id="orders"><h2>星订单　/　直接看彩框</h2>
+<p>在 16:9 或 16:10 订单页停稳，识别出菜名后，状态条显示在对应订单中，不挡住菜名、价格或接单按钮。<kbd>Ctrl + Alt + D</kbd> 在卡内显示或隐藏配方，<kbd>Ctrl + Alt + J</kbd> 显隐所有标记。</p>
+<table>
+<tr><td style="color:#006449">绿色　有成品</td><td>订单上读到现有成品，显示数量。数量以本屏为准，不会写入库存。</td></tr>
+<tr><td style="color:#005693">蓝色　可做一份</td><td>菜已掌握，背包记录足够制作一份。</td></tr>
+<tr><td style="color:#844900">橙色　待掌握</td><td>尚待探索或未解锁，先确认菜谱。已有成品时优先显示绿框。</td></tr>
+<tr><td style="color:#a5293c">红色　缺料</td><td>有必需材料在背包中记录为零。获取新材料后请重新校准。</td></tr>
+<tr><td style="color:#475773">灰色　需核对</td><td>成品、菜谱掌握情况或库存记录不确定。可打开背包或烹饪台校准，不将缺少记录当作零库存。</td></tr></table>
+<p class="note">逐单独立判断，多张订单可能共用同一份材料或成品。框色不表示已接单或配送冷却结束。未确认菜名、滚动中或比例异常时以游戏为准；所有操作由玩家完成。</p></section>
 <section id="more"><h2>04　其他场景</h2><table>
 <tr><td>背包</td><td>停稳后合并本屏识别可靠的同名堆叠。新增和增加可自动记录。数量减少时先查其他页，再到助手「画面 → 核对本屏合计 → 背包」，勾选、修正总数并保存。覆盖而非累加；没看到不等于零。未知数量不自动写入。</td></tr>
-<tr><td>星订单</td><td>同名需求合并显示次数，详细模式列出单份配方。多道订单可能共用同一库存，请核对总量。</td></tr>
+<tr><td>星订单</td><td>每张订单单独标色，重复菜名不合并。<a href="#orders">查看颜色意义</a>。</td></tr>
 <tr><td>赠礼</td><td>进入赠礼页即显示 BWIKI 喜爱物品、好感标签与反感项。优先背包有记录的喜爱物品，未知库存另列，零库存及已知反感项不推荐。开启实时自动校准，确认 UID 后展开「喜好清单」并停稳。连续两次识别到的近期礼物按物品去重，累加到当前友邻的今日记录，可在「友邻」页查看。收起清单或重启后仍用于避重。北京时间每天 06:00 清空，不影响菜谱与背包；关闭期间跨过刷新点则下次启动清空。若跨点时仍停在旧清单，请重新打开清单。未显示或未识别的礼物不会自动补记。好感标签不等于喜爱物品。助手不会自动送礼。</td></tr>
 <tr><td>建造和花卉</td><td>查看<a href="#plant">植物配对与产出策略</a>。建造栏不写背包。</td></tr></table></section>
 <section id="faq"><h2>05　遇到问题</h2><h3>没有叠加层</h3><p>确认已连接正确窗口，切回游戏并打开背包，检查顶部复选框。游戏最小化、关闭或画面超时会断开，需要重新连接。试用无边框模式，避免其他窗口遮挡。</p>

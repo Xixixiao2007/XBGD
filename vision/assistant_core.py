@@ -56,6 +56,30 @@ def check(name,stock,*,ingredients_only=False):
  if fill(0):return '材料够一份'
  if any(len(opt)==1 and next(iter(opt)) in stock and stock[next(iter(opt))][0]==0 for opt in need):return '有材料记为零'
  return '材料不足或记录不全' if stock else '库存未知'
+def order_qty(reader,frame,x,y):
+ # Read only the counter beside the small bag, not price, fee or time.
+ roi=frame[y+26:y+66,x+257:x+343]
+ if roi.shape[:2]!=(40,86):return None
+ ink=cv.inRange(roi,(65,85,105),(160,169,182))
+ digits=[cv.boundingRect(c) for c in cv.findContours(ink,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE)[0]
+         if cv.contourArea(c)>25]
+ digits=sorted((a,b,w,h) for a,b,w,h in digits if 7<=a and 6<=w<=23 and 16<=h<=26)
+ if not digits or not 9<=digits[0][0]<=21:return None
+ if len(digits)==1 and digits[0][2]<=10:roi=roi[:,7:43]
+ hits=reader.boxes(cv.resize(roi,None,fx=3,fy=3))
+ if len(hits)!=1:return None
+ text=hits[0].text.strip()
+ # Small zeros are often scored below 0.9. Only relax for a hollow
+ # digit with a wide outline, or a narrow 1 at the expected position.
+ a,b,w,h=digits[0]
+ if hits[0].score<.90:
+  if len(digits)!=1 or hits[0].score<.72:return None
+  if text=='0' and w>=13 and not ink[b+h//2,a+w//2]:return 0
+  if text=='1' and w<=10:return 1
+  return None
+ if re.fullmatch('[0-9]{1,3}',text) and len(digits)==len(text):return int(text)
+ return None
+
 class Gate:
  def __init__(self):self.last='';self.count=0
  def step(self,u):
@@ -109,22 +133,31 @@ class Reader:
    o['tab_y']=row
    return self.grid(bottom,o,True,'')
   top=txt(0,0,745,165,0,frame)
-  if '星订单' in top or '剩余可接' in top:
+  if '星订单' in top or '剩余可接' in top or ('订单' in top and '配送能力' in txt(1850,0,2450,165,1,frame)):
    o.update(scene='星订单',lines=[top])
    mid=txt(915,370,1610,487,.5)
    if '取消配送' in mid or '穿越星海' in mid:
     o['lines'].append(mid);return o
    cards=[]
+   o.update(orders=[],width=frame.shape[1])
    for i in range(4):
     x=round((54+110*i)*2560/560)
     for result in self.boxes(cut(x,165,x+472,1324,.5)):
      name=result.text.strip()
-     if name in food:cards.append((result.box[1],i,name))
+     if name in food:
+      left,y,w,h=result.box
+      if 185<=left<=266:
+       cards.append((165+y+h//2,i,name,x+round(off*.5)))
    # Coalesce baselines, not dish names: identical dishes can be separate orders.
    while cards:
     y=min(c[0] for c in cards)
     row=sorted((c for c in cards if c[0]<y+85),key=lambda c:c[1])
-    o['dishes'].extend(c[2] for c in row)
+    for cy,col,name,x in row:
+     if sum(1 for c in row if c[1]==col)!=1:continue
+     o['dishes'].append(name)
+     # OCR uses the centred 1440-high band. Map back to the full window.
+     if not o['ratio']:
+      o['orders'].append(dict(name=name,x=x-9,y=cy+extra//2,qty=order_qty(self,a,x,cy)))
     cards=[c for c in cards if c[0]>=y+85]
    if not o["dishes"]:o['lines'].append("未可靠读出菜名，试试停留在完整卡片上")
    return o
