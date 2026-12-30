@@ -6,6 +6,10 @@
 
 下载发行版中名为 **Xingyu-…-Win64.zip** 的附件，全部解压后双击 **启动星屿助手.cmd**。GitHub 自动生成的 Source code 不带 Python 运行环境。历史用户请先备份自己电脑上的数据库。
 
+### 自动更新
+
+免安装版默认在启动后检查本仓库的 GitHub 正式版，也可以在顶部关闭「启动检查」或手动检查。确认后自动下载并按 GitHub 附件大小、SHA256 和版本校验，确认重启时复制本地数据库到独立新版目录，保留旧版。旧快捷方式会自动跳转；要回退请先备份，再重命名旧版的 NEXT.txt。源码版不会覆盖本地代码。
+
 ### 游戏内提示
 
 - **建造**：顶部居中显示识别结果，底栏名称统一高度，选中项黄色标记。
@@ -21,6 +25,7 @@ Windows x64，Python 3.12。使用 PowerShell 在仓库根目录运行：
 py -3.12 -m venv vision\.venv
 vision\.venv\Scripts\python.exe -m pip install -r vision\requirements-v1.txt
 vision\.venv\Scripts\python.exe -X utf8 vision\verify_plants.py
+vision\.venv\Scripts\python.exe -X utf8 vision\verify_update.py
 .\启动星屿助手.cmd
 ```
 

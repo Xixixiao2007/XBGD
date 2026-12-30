@@ -1,5 +1,5 @@
 """Build an offline Windows x64 release from the pinned build environment."""
-import hashlib, importlib.metadata as md, os, subprocess, sys, tempfile, zipfile
+import re, hashlib, importlib.metadata as md, os, subprocess, sys, tempfile, zipfile
 from datetime import datetime
 from pathlib import Path
 import numpy as np
@@ -10,7 +10,8 @@ out=root/'发布包'
 out.mkdir(exist_ok=True)
 if sys.version_info[:2]!=(3,12) or Path(sys.prefix).resolve()!=(v/'.venv').resolve():
     raise SystemExit('Use vision/.venv/Scripts/python.exe')
-version=datetime.now().strftime('%Y%m%d-%H%M%S')
+version=os.environ.get('XINGYU_BUILD_VERSION') or datetime.now().strftime('%Y%m%d-%H%M%S')
+if not re.fullmatch('[0-9]{8}-[0-9]{6}',version):raise ValueError('Invalid build version')
 base=Path(sys.base_prefix)
 name='Xingyu-'+version+'-Win64'
 files={}
@@ -21,7 +22,7 @@ def add(src,dest=None):
     assert '..' not in path.parts and not path.is_absolute()
     files[path.as_posix()]=src
 
-for f in 'ba_theme.py plant_plan.py ba_clickfx_c.dll ba-notices.txt xingyu.png assistant_core.py panel.py game_hud.py gift_view.py slots.py slot_numbers.py flora_match.py cooking_grid.py build_layout.py build_tabs.npz friends.json recipes.json requirements-v1.txt'.split():
+for f in 'updater.py ba_theme.py plant_plan.py ba_clickfx_c.dll ba-notices.txt xingyu.png assistant_core.py panel.py game_hud.py gift_view.py slots.py slot_numbers.py flora_match.py cooking_grid.py build_layout.py build_tabs.npz friends.json recipes.json requirements-v1.txt'.split():
     add(v/f)
 add(root/'source/flowers.json')
 add(root/'星屿手记说明书.html')
@@ -71,6 +72,11 @@ def sha(data):return hashlib.sha256(data).hexdigest()
 smoke="""from panel import *
 app=QApplication([]);app.setStyle('Fusion');app.setStyleSheet(style)
 p=Panel(':memory:')
+from updater import VERSION, parse_release, REPO
+assert VERSION==Path('../VERSION.txt').read_text().strip()
+assert p.updates.current==VERSION and not p.updates.busy
+assert parse_release(dict(tag_name='v'+VERSION,prerelease=False,draft=False),VERSION) is None
+print('PASS portable updater',VERSION,REPO)
 assert not p.pending and not p.uid and p.source.isHidden()
 from plant_plan import recommend
 from ba_theme import Brand
@@ -113,8 +119,11 @@ with tempfile.TemporaryDirectory(dir=out) as tmp:
                 info.create_system=0
                 info.external_attr=0x22
                 z.writestr(info,data)
-            else:z.writestr('Xingyu/'+k,data)
-        z.writestr('Xingyu/SHA256SUMS.txt',''.join(f'{h}  {k}\n' for k,h in checks.items()))
+            else:
+                info=zipfile.ZipInfo('Xingyu/'+k)
+                info.create_system=0
+                z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=2)
+        z.writestr(zipfile.ZipInfo('Xingyu/SHA256SUMS.txt'),''.join(f'{h}  {k}\n' for k,h in checks.items()))
     print('Verifying extracted files',flush=True)
     with zipfile.ZipFile(archive) as z:
         for path in policy_paths:

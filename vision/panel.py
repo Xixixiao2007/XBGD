@@ -3,6 +3,7 @@ from slots import totals
 from game_hud import GameHud,content,window_rect
 from game_hud import COLORS
 from ba_theme import Action,Brand,PanelFX,style,paper,poly,INK,CYAN,NAVY,GOLD,WHITE,SKY
+from updater import Updates,redirect,VERSION,ROOT as INSTALL_ROOT,OFF
 from plant_plan import recommend,MODES,usable
 from PySide6.QtGui import QPen,QIcon,QPainter,QColor,QFont
 from PySide6.QtCore import QSize,QRect
@@ -181,7 +182,13 @@ class Panel(QWidget):
   animate=wintypes.BOOL()
   self.fx_toggle.setChecked(bool(win.SystemParametersInfoW(0x1042,0,ctypes.byref(animate),0) and animate.value))
   self.fx_toggle.setToolTip('仅在助手窗口中显示按下光效')
-  header=line(title,self.badge,self.fx_toggle);header.setStretch(1,1);l.addLayout(header)
+  self.updates=Updates(self)
+  self.auto_updates=QCheckBox('启动检查')
+  self.auto_updates.setToolTip('启动时从 GitHub 检查新版，不发送游戏数据')
+  self.auto_updates.setVisible(bool(VERSION))
+  self.auto_updates.setChecked(bool(VERSION) and not (INSTALL_ROOT/OFF).exists())
+  self.auto_updates.toggled.connect(self.updates.configure)
+  header=line(title,self.badge,self.fx_toggle,self.auto_updates,self.updates.button);header.setStretch(1,1);l.addLayout(header)
   self.strip=Strip();self.marks=[]
   self.source=QComboBox();self.source.addItems(samples)
   self.live=btn('连接游戏窗口',self.toggle)
@@ -605,7 +612,8 @@ class Panel(QWidget):
   if img is not None:
    self.current=img;self.job=self.rev;self.frame_day=self.day;self.work=self.pool.submit(self.analyze,img)
  def closeEvent(self,event):
-  self.timer.stop();self.stop();self.strip.close();self.hud.close();self.pool.shutdown(wait=True);self.db.db.close();event.accept()
+  self.updates.stop();self.timer.stop();self.stop();self.strip.close();self.hud.close();self.pool.shutdown(wait=True);self.db.db.close();event.accept()
 if __name__=='__main__':
+ if VERSION and redirect():sys.exit(0)
  app=QApplication(sys.argv);app.setStyle('Fusion');app.setStyleSheet(style)
- p=Panel();p.show();sys.exit(app.exec())
+ p=Panel();p.show();QTimer.singleShot(1100,p.updates.start);sys.exit(app.exec())
